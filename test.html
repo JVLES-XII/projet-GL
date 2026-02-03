@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API - Gestion Courses</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+        }
+        
+        .test-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test API Backend</h1>
+        
+        <div class="test-section">
+            <h2>1. Vérification de la connexion API</h2>
+            <button onclick="testStatus()">Tester la connexion</button>
+            <div id="status-result" class="result" style="display:none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Récupérer les membres</h2>
+            <button onclick="testGetMembres()">Charger les membres</button>
+            <div id="membres-result" class="result" style="display:none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. Créer un achat</h2>
+            <button onclick="testCreateAchat()">Créer un achat de test</button>
+            <div id="create-result" class="result" style="display:none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. Récupérer l'historique</h2>
+            <button onclick="testGetAchats()">Charger l'historique</button>
+            <div id="achats-result" class="result" style="display:none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>5. Récupérer les statistiques</h2>
+            <button onclick="testGetStats(7)">7 derniers jours</button>
+            <button onclick="testGetStats(30)">30 derniers jours</button>
+            <button onclick="testGetStats(365)">1 an</button>
+            <div id="stats-result" class="result" style="display:none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>6. Test complet</h2>
+            <button onclick="runAllTests()">Exécuter tous les tests</button>
+            <div id="all-tests-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration de l'API - MODIFIER SELON VOTRE INSTALLATION
+        const API_BASE_URL = 'http://localhost/gestion-courses/api.php';
+        
+        // Fonction utilitaire pour afficher les résultats
+        function showResult(elementId, data, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result ' + (isSuccess ? 'success' : 'error');
+            element.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        }
+        
+        // Test 1: Vérifier le status de l'API
+        async function testStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=status`);
+                const data = await response.json();
+                showResult('status-result', data, data.success);
+            } catch (error) {
+                showResult('status-result', { error: error.message }, false);
+            }
+        }
+        
+        // Test 2: Récupérer les membres
+        async function testGetMembres() {
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=get_membres`);
+                const data = await response.json();
+                showResult('membres-result', data, data.success);
+            } catch (error) {
+                showResult('membres-result', { error: error.message }, false);
+            }
+        }
+        
+        // Test 3: Créer un achat
+        async function testCreateAchat() {
+            try {
+                const achat = {
+                    id_membre: 1,
+                    nom_produit: 'Test Produit',
+                    prix: 9.99,
+                    date_achat: new Date().toISOString().split('T')[0]
+                };
+                
+                const response = await fetch(`${API_BASE_URL}?action=create_achat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(achat)
+                });
+                
+                const data = await response.json();
+                showResult('create-result', data, data.success);
+            } catch (error) {
+                showResult('create-result', { error: error.message }, false);
+            }
+        }
+        
+        // Test 4: Récupérer l'historique
+        async function testGetAchats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=get_all_achats`);
+                const data = await response.json();
+                showResult('achats-result', data, data.success);
+            } catch (error) {
+                showResult('achats-result', { error: error.message }, false);
+            }
+        }
+        
+        // Test 5: Récupérer les statistiques
+        async function testGetStats(periode) {
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=get_stats&periode=${periode}`);
+                const data = await response.json();
+                showResult('stats-result', data, data.success);
+            } catch (error) {
+                showResult('stats-result', { error: error.message }, false);
+            }
+        }
+        
+        // Test 6: Exécuter tous les tests
+        async function runAllTests() {
+            const resultElement = document.getElementById('all-tests-result');
+            resultElement.style.display = 'block';
+            resultElement.className = 'result';
+            resultElement.innerHTML = '<p>Exécution des tests...</p>';
+            
+            const results = [];
+            
+            // Test 1: Status
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=status`);
+                const data = await response.json();
+                results.push({ test: 'Status API', success: data.success, data });
+            } catch (error) {
+                results.push({ test: 'Status API', success: false, error: error.message });
+            }
+            
+            // Test 2: Membres
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=get_membres`);
+                const data = await response.json();
+                results.push({ test: 'Récupération membres', success: data.success, count: data.count });
+            } catch (error) {
+                results.push({ test: 'Récupération membres', success: false, error: error.message });
+            }
+            
+            // Test 3: Historique
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=get_all_achats`);
+                const data = await response.json();
+                results.push({ test: 'Historique achats', success: data.success, count: data.count });
+            } catch (error) {
+                results.push({ test: 'Historique achats', success: false, error: error.message });
+            }
+            
+            // Test 4: Statistiques
+            try {
+                const response = await fetch(`${API_BASE_URL}?action=get_stats&periode=7`);
+                const data = await response.json();
+                results.push({ test: 'Statistiques 7 jours', success: data.success, data: data.topProduit });
+            } catch (error) {
+                results.push({ test: 'Statistiques 7 jours', success: false, error: error.message });
+            }
+            
+            // Afficher les résultats
+            const allSuccess = results.every(r => r.success);
+            resultElement.className = 'result ' + (allSuccess ? 'success' : 'error');
+            resultElement.innerHTML = '<pre>' + JSON.stringify(results, null, 2) + '</pre>';
+        }
+        
+        // Test automatique au chargement
+        window.addEventListener('load', () => {
+            testStatus();
+        });
+    </script>
+</body>
+</html>

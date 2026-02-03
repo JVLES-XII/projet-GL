@@ -559,10 +559,12 @@
     </div>
 
     <script>
-        // Configuration de l'API
-        const API_URL = 'http://localhost:3000';
+        // ⚠️ IMPORTANT : Modifiez cette URL selon votre installation
+        // Pour XAMPP : 'http://localhost/gestion-courses/api.php'
+        // Pour WAMP : 'http://localhost/gestion-courses/api.php'
+        const API_BASE_URL = 'http://localhost/gestion-courses/api.php';
 
-        // Classe pour gérer les appels API
+        // Classe pour gérer les appels API (compatible avec le backend PHP)
         class CoursesAPI {
             constructor(baseURL) {
                 this.baseURL = baseURL;
@@ -570,57 +572,93 @@
 
             async checkStatus() {
                 try {
-                    const response = await fetch(`${this.baseURL}/`);
-                    return response.ok;
+                    const response = await fetch(`${this.baseURL}?action=status`);
+                    if (!response.ok) return false;
+                    const data = await response.json();
+                    return data.success === true;
                 } catch (error) {
+                    console.error('Erreur de connexion API:', error);
                     return false;
                 }
             }
 
             async getMembres() {
-                const response = await fetch(`${this.baseURL}/api/membres`);
-                const data = await response.json();
-                return data.data;
+                try {
+                    const response = await fetch(`${this.baseURL}?action=get_membres`);
+                    const data = await response.json();
+                    if (!data.success) throw new Error(data.error || 'Erreur lors du chargement des membres');
+                    return data.data;
+                } catch (error) {
+                    console.error('Erreur getMembres:', error);
+                    throw error;
+                }
             }
 
             async createAchat(idMembre, nomProduit, prix, dateAchat) {
-                const response = await fetch(`${this.baseURL}/api/achats`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        id_membre: idMembre,
-                        nom_produit: nomProduit,
-                        prix: prix,
-                        date_achat: dateAchat
-                    })
-                });
-                return await response.json();
+                try {
+                    const response = await fetch(`${this.baseURL}?action=create_achat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            id_membre: idMembre,
+                            nom_produit: nomProduit,
+                            prix: prix,
+                            date_achat: dateAchat
+                        })
+                    });
+                    const data = await response.json();
+                    return data;
+                } catch (error) {
+                    console.error('Erreur createAchat:', error);
+                    throw error;
+                }
             }
 
             async getAllAchats() {
-                const response = await fetch(`${this.baseURL}/api/achats`);
-                const data = await response.json();
-                return data.data;
+                try {
+                    const response = await fetch(`${this.baseURL}?action=get_all_achats`);
+                    const data = await response.json();
+                    if (!data.success) throw new Error(data.error || 'Erreur lors du chargement des achats');
+                    return data.data;
+                } catch (error) {
+                    console.error('Erreur getAllAchats:', error);
+                    throw error;
+                }
             }
 
             async deleteAchat(idAchat) {
-                const response = await fetch(`${this.baseURL}/api/achats/${idAchat}`, {
-                    method: 'DELETE'
-                });
-                return await response.json();
+                try {
+                    const response = await fetch(`${this.baseURL}?action=delete_achat&id=${idAchat}`, {
+                        method: 'DELETE'
+                    });
+                    const data = await response.json();
+                    return data;
+                } catch (error) {
+                    console.error('Erreur deleteAchat:', error);
+                    throw error;
+                }
             }
 
-            async getStats(period = 'all') {
-                const response = await fetch(`${this.baseURL}/api/stats?period=${period}`);
-                const data = await response.json();
-                return data.data;
+            async getStats(period = 7) {
+                try {
+                    // Convertir 'all' en nombre de jours très élevé
+                    const periodeJours = period === 'all' ? 36500 : parseInt(period);
+                    
+                    const response = await fetch(`${this.baseURL}?action=get_stats&periode=${periodeJours}`);
+                    const data = await response.json();
+                    if (!data.success) throw new Error(data.error || 'Erreur lors du chargement des statistiques');
+                    return data;
+                } catch (error) {
+                    console.error('Erreur getStats:', error);
+                    throw error;
+                }
             }
         }
 
-        // Initialiser l'API
-        const api = new CoursesAPI(API_URL);
+        // Initialiser l'API avec la bonne URL
+        const api = new CoursesAPI(API_BASE_URL);
 
         // Vérifier le statut de l'API
         async function checkAPIStatus() {
