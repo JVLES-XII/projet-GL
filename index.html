@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoursesPro - Gestion Familiale</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a0a0a;
+            --secondary: #f5f5f5;
+            --accent: #2e7d32;
+            --accent-light: #e8f5e9;
+            --border: #e0e0e0;
+            --text: #2c2c2c;
+            --text-light: #757575;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #fafafa 0%, #f0f0f0 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .api-status {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .api-status.online {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .api-status.offline {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* Navigation Pills */
+        .nav-pills {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-pill {
+            padding: 12px 28px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            color: var(--text);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-pill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            transition: left 0.4s ease;
+            z-index: 0;
+        }
+
+        .nav-pill span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+
+        .nav-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .nav-pill.active::before {
+            left: 0;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 4px 20px var(--shadow);
+            margin-bottom: 30px;
+            display: none;
+            animation: cardSlide 0.5s ease-out;
+            border: 1px solid var(--border);
+        }
+
+        @keyframes cardSlide {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        .card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--primary);
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: var(--transition);
+            background: var(--secondary);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        button {
+            padding: 14px 32px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'DM Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            background: #256028;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Purchase List */
+        .purchase-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .purchase-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--secondary);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            transition: var(--transition);
+            animation: itemSlide 0.4s ease-out;
+        }
+
+        @keyframes itemSlide {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .purchase-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .purchase-info {
+            flex: 1;
+        }
+
+        .purchase-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .purchase-details {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .purchase-price {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-left: 20px;
+        }
+
+        .delete-btn {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            margin-left: 15px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .delete-btn:hover {
+            background: #b71c1c;
+            transform: scale(1.05);
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--accent) 0%, #1b5e20 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            animation: pulse 0.6s ease-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Period Selector */
+        .period-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .period-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .period-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .purchase-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .purchase-price {
+                margin-left: 0;
+            }
+
+            .delete-btn {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .nav-pills {
+                gap: 8px;
+            }
+
+            .nav-pill {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Success Message */
+        .success-message {
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: 500;
+            border-left: 4px solid var(--accent);
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: 500;
+            border-left: 4px solid #c62828;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CoursesPro</h1>
+            <p class="subtitle">Gestion intelligente des courses familiales</p>
+            <div class="api-status" id="api-status">
+                🔄 Connexion à l'API...
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <div class="nav-pills">
+            <div class="nav-pill active" data-view="add">
+                <span>➕ Ajouter</span>
+            </div>
+            <div class="nav-pill" data-view="history">
+                <span>📋 Historique</span>
+            </div>
+            <div class="nav-pill" data-view="stats">
+                <span>📊 Top Produit</span>
+            </div>
+        </div>
+
+        <!-- Add Purchase Card -->
+        <div class="card active" id="add-card">
+            <h2 class="card-title">Nouvel Achat</h2>
+            <form id="purchase-form">
+                <div class="form-group">
+                    <label for="membre">Membre de la famille</label>
+                    <select id="membre" required>
+                        <option value="">Sélectionnez un membre...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="product-name">Nom du produit</label>
+                    <input type="text" id="product-name" placeholder="Ex: Pain, Lait, Pommes..." required>
+                </div>
+                <div class="form-group">
+                    <label for="price">Prix (€)</label>
+                    <input type="number" id="price" step="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date d'achat</label>
+                    <input type="date" id="date" required>
+                </div>
+                <button type="submit" id="submit-btn">Enregistrer l'achat</button>
+                <div class="success-message" id="success-message">
+                    ✓ Achat enregistré avec succès !
+                </div>
+                <div class="error-message" id="error-message">
+                    ❌ Erreur lors de l'enregistrement
+                </div>
+            </form>
+        </div>
+
+        <!-- History Card -->
+        <div class="card" id="history-card">
+            <h2 class="card-title">Historique des Courses</h2>
+            <div id="purchase-list" class="purchase-list">
+                <!-- Purchases will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="card" id="stats-card">
+            <h2 class="card-title">Analyse Top Produit</h2>
+            <div class="period-selector">
+                <button class="period-btn active" data-period="7">7 jours</button>
+                <button class="period-btn" data-period="30">30 jours</button>
+                <button class="period-btn" data-period="90">90 jours</button>
+                <button class="period-btn" data-period="all">Tout</button>
+            </div>
+            <div id="stats-content" class="stats-grid">
+                <!-- Stats will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration de l'API
+        const API_URL = 'http://localhost:3000';
+
+        // Classe pour gérer les appels API
+        class CoursesAPI {
+            constructor(baseURL) {
+                this.baseURL = baseURL;
+            }
+
+            async checkStatus() {
+                try {
+                    const response = await fetch(`${this.baseURL}/`);
+                    return response.ok;
+                } catch (error) {
+                    return false;
+                }
+            }
+
+            async getMembres() {
+                const response = await fetch(`${this.baseURL}/api/membres`);
+                const data = await response.json();
+                return data.data;
+            }
+
+            async createAchat(idMembre, nomProduit, prix, dateAchat) {
+                const response = await fetch(`${this.baseURL}/api/achats`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id_membre: idMembre,
+                        nom_produit: nomProduit,
+                        prix: prix,
+                        date_achat: dateAchat
+                    })
+                });
+                return await response.json();
+            }
+
+            async getAllAchats() {
+                const response = await fetch(`${this.baseURL}/api/achats`);
+                const data = await response.json();
+                return data.data;
+            }
+
+            async deleteAchat(idAchat) {
+                const response = await fetch(`${this.baseURL}/api/achats/${idAchat}`, {
+                    method: 'DELETE'
+                });
+                return await response.json();
+            }
+
+            async getStats(period = 'all') {
+                const response = await fetch(`${this.baseURL}/api/stats?period=${period}`);
+                const data = await response.json();
+                return data.data;
+            }
+        }
+
+        // Initialiser l'API
+        const api = new CoursesAPI(API_URL);
+
+        // Vérifier le statut de l'API
+        async function checkAPIStatus() {
+            const statusEl = document.getElementById('api-status');
+            const isOnline = await api.checkStatus();
+            
+            if (isOnline) {
+                statusEl.textContent = '✓ API connectée';
+                statusEl.className = 'api-status online';
+            } else {
+                statusEl.textContent = '✗ API déconnectée';
+                statusEl.className = 'api-status offline';
+            }
+            
+            return isOnline;
+        }
+
+        // Charger les membres
+        async function loadMembres() {
+            try {
+                const membres = await api.getMembres();
+                const select = document.getElementById('membre');
+                
+                membres.forEach(membre => {
+                    const option = document.createElement('option');
+                    option.value = membre.id_membre;
+                    option.textContent = `${membre.prenom} ${membre.nom}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Erreur lors du chargement des membres:', error);
+            }
+        }
+
+        // Navigation
+        const navPills = document.querySelectorAll('.nav-pill');
+        const cards = document.querySelectorAll('.card');
+
+        navPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                const view = pill.dataset.view;
+                
+                navPills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                
+                cards.forEach(c => c.classList.remove('active'));
+                document.getElementById(`${view}-card`).classList.add('active');
+
+                if (view === 'history') {
+                    displayHistory();
+                } else if (view === 'stats') {
+                    displayStats(7);
+                }
+            });
+        });
+
+        // Form submission
+        const form = document.getElementById('purchase-form');
+        const successMessage = document.getElementById('success-message');
+        const errorMessage = document.getElementById('error-message');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const idMembre = document.getElementById('membre').value;
+            const name = document.getElementById('product-name').value;
+            const price = document.getElementById('price').value;
+            const date = document.getElementById('date').value;
+
+            // Désactiver le bouton pendant l'envoi
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span>';
+
+            try {
+                const result = await api.createAchat(idMembre, name, parseFloat(price), date);
+                
+                if (result.success) {
+                    form.reset();
+                    document.getElementById('date').valueAsDate = new Date();
+                    
+                    successMessage.classList.add('show');
+                    errorMessage.classList.remove('show');
+                    
+                    setTimeout(() => {
+                        successMessage.classList.remove('show');
+                    }, 3000);
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                errorMessage.textContent = `❌ ${error.message || 'Erreur lors de l\'enregistrement'}`;
+                errorMessage.classList.add('show');
+                successMessage.classList.remove('show');
+                
+                setTimeout(() => {
+                    errorMessage.classList.remove('show');
+                }, 5000);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enregistrer l\'achat';
+            }
+        });
+
+        // Display history
+        async function displayHistory() {
+            const listContainer = document.getElementById('purchase-list');
+            listContainer.innerHTML = '<div class="empty-state"><div class="loading"></div><p>Chargement...</p></div>';
+
+            try {
+                const purchases = await api.getAllAchats();
+
+                if (purchases.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🛒</div>
+                            <p>Aucun achat enregistré pour le moment</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listContainer.innerHTML = purchases.map(purchase => `
+                    <div class="purchase-item">
+                        <div class="purchase-info">
+                            <div class="purchase-name">${purchase.nom_produit}</div>
+                            <div class="purchase-details">
+                                ${new Date(purchase.date_achat).toLocaleDateString('fr-FR', { 
+                                    weekday: 'long', 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric' 
+                                })} • ${purchase.membre_prenom} ${purchase.membre_nom}
+                            </div>
+                        </div>
+                        <div class="purchase-price">${parseFloat(purchase.prix).toFixed(2)}€</div>
+                        <button class="delete-btn" onclick="deletePurchase(${purchase.id_achat})">Supprimer</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Erreur:', error);
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <p>Erreur lors du chargement de l'historique</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Delete purchase
+        async function deletePurchase(id) {
+            if (confirm('Voulez-vous vraiment supprimer cet achat ?')) {
+                try {
+                    await api.deleteAchat(id);
+                    displayHistory();
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors de la suppression');
+                }
+            }
+        }
+
+        // Period selector
+        const periodButtons = document.querySelectorAll('.period-btn');
+        periodButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                periodButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const period = btn.dataset.period;
+                displayStats(period);
+            });
+        });
+
+        // Display stats
+        async function displayStats(period) {
+            const statsContainer = document.getElementById('stats-content');
+            statsContainer.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><div class="loading"></div><p>Chargement...</p></div>';
+
+            try {
+                const stats = await api.getStats(period);
+
+                if (!stats.topProduit) {
+                    statsContainer.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <div class="empty-state-icon">📊</div>
+                            <p>Aucune donnée disponible pour cette période</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                statsContainer.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">Produit le plus acheté</div>
+                        <div class="stat-value">${stats.topProduit.name}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Nombre d'achats</div>
+                        <div class="stat-value">${stats.topProduit.count}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total dépensé</div>
+                        <div class="stat-value">${parseFloat(stats.totalSpent).toFixed(2)}€</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Nombre total d'achats</div>
+                        <div class="stat-value">${stats.achatCount}</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Erreur:', error);
+                statsContainer.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">❌</div>
+                        <p>Erreur lors du chargement des statistiques</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Make delete function global
+        window.deletePurchase = deletePurchase;
+
+        // Initialisation au chargement de la page
+        (async function init() {
+            await checkAPIStatus();
+            await loadMembres();
+        })();
+    </script>
+</body>
+</html>
